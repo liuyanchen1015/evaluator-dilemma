@@ -28,6 +28,11 @@ def share_tags(kind: str, title: str, desc: str, up: str) -> str:
 # tab icon: each host serves its own favicon.ico next to index.html (GitHub: the squirrel from the homepage;
 # CSAIL: the CSAIL logo), so the HTML files stay identical on every host.
 
+# page views: GoatCounter (no cookies, no personal data). Only the hosted pages count, not the claude.ai fragment or
+# local previews. Views on hosts other than GitHub Pages (the CSAIL mirror) are recorded with the host in the path.
+COUNTER = ('<script>window.goatcounter = {path: function(p) { return location.host === "liuyanchen1015.github.io" ? p : location.host + p }}</script>\n'
+           '<script data-goatcounter="https://liuyanchen1015.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>\n')
+
 
 def wrap(fragment: str, desc: str, depth: int, kind: str) -> str:
     fragment = re.sub(r'<meta name="claude:[^"]*"[^>]*>\n?', "", fragment)   # claude.ai-only hint
@@ -39,6 +44,7 @@ def wrap(fragment: str, desc: str, depth: int, kind: str) -> str:
     body = fragment.replace(title, "", 1) if title else fragment
     plain = re.sub(r"</?title>|\n", "", title)
     head_tags, wechat_img = share_tags(kind, plain, desc, up)
+    head_tags += COUNTER
     if kind == "blog":  # full-text Atom feed (feed.py); absolute, so every host's copy points to the one feed
         head_tags += f'<link rel="alternate" type="application/atom+xml" title="The Evaluator Dilemma" href="{SITE}feed.xml">\n'
     return ('<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n'
